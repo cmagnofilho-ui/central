@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Central de Vendas</title>
+<meta name="theme-color" content="#070b1a">
+<meta name="description" content="Central de Vendas · @cmagno.plans">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Central">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de comando noturno, divertido sem perder a seriedade: números grandes, ações claras.
+   IDEA: um letreiro de neon de loja que também é cockpit: cada bloco é um tubo de luz que acende ao toque.
+   PICTURE: o anel de meta do mês aceso em ciano e magenta, ao lado dos indicadores clicáveis.
+   COLOUR and TYPE: noite #070b1a, ciano neon #2ef2ff, magenta #ff3ea5 para o que precisa de você, lima #b6ff3b para o que fechou; Outfit + Inter.
+   LAYOUT: letreiro com anel e indicadores, abas com ícones, cartões com borda acesa; uma coluna no celular. */
+:root{color-scheme:dark;--bg:#070b1a;--surf:#0d1430;--surf2:#121b3d;--ink:#eef3ff;--mute:#9aa6c8;--line:#243063;--cy:#2ef2ff;--mg:#ff3ea5;--lm:#b6ff3b;--glow-cy:0 0 0 1px #2ef2ff55,0 0 14px #2ef2ff40,inset 0 0 12px #2ef2ff14;--glow-mg:0 0 0 1px #ff3ea566,0 0 16px #ff3ea54d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#ff3ea522,transparent 60%),radial-gradient(800px 600px at -10% 10%,#2ef2ff1c,transparent 60%),linear-gradient(#ffffff06 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#ffffff06 1px,transparent 1px) 0 0/32px 32px,var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:24px;margin-bottom:14px;font-weight:700}
+.band{padding:clamp(22px,4vw,44px) max(5vw,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:28px;align-items:center;max-width:1240px;margin:0 auto}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 14px Outfit,sans-serif;color:var(--cy);margin-bottom:12px;padding:6px 12px;border-radius:20px;box-shadow:var(--glow-cy);background:#2ef2ff0d}
+.brandrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.brandrow .brand{margin-bottom:0}
+.brand .logo{width:26px;height:26px;border-radius:7px;box-shadow:0 0 10px #2ef2ff66;flex:none}
+.snd{min-height:36px;padding:0 12px;border-radius:18px;font-size:13px;color:var(--mute)}
+.snd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.snd[aria-pressed=true]{color:var(--lm);border-color:#b6ff3b66}.snd[aria-pressed=false] .w{opacity:.2}
+
+.sub{margin:10px 0 0;color:var(--mute)}.sub a{color:var(--cy)}
+.ring{position:relative;width:200px;height:200px;justify-self:end;cursor:pointer;border:0;background:none;padding:0;min-height:0;border-radius:50%}
+.ring svg{width:100%;height:100%;overflow:visible}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:800 46px/1 Outfit,sans-serif}.ring span{font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.k{display:block;text-decoration:none;color:var(--ink);background:var(--surf);border-radius:14px;padding:14px 16px;box-shadow:var(--glow-cy);transition:transform .2s,box-shadow .2s,background .2s;position:relative;overflow:hidden}
+.k::after{content:"";position:absolute;inset:auto 14px 0;height:2px;background:linear-gradient(90deg,var(--cy),var(--mg));opacity:.7}
+.k:hover,.k:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 1px var(--cy),0 0 26px #2ef2ff66;background:var(--surf2)}
+.k b{display:block;font:700 clamp(26px,4vw,34px)/1.1 Outfit,sans-serif;white-space:nowrap}.k span{font-size:13px;color:var(--mute)}
+.k.hot{box-shadow:var(--glow-mg)}.k.hot b{color:var(--mg);text-shadow:0 0 12px #ff3ea580}.k.hot::after{background:var(--mg)}
+nav{position:sticky;top:0;z-index:5;background:#070b1ae6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:8px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:24px;color:var(--mute);text-decoration:none;font-weight:600;min-height:44px;border:1px solid transparent;transition:color .2s,box-shadow .2s,border-color .2s}
+nav a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav a:hover{color:var(--ink);border-color:var(--line)}
+nav a[aria-current=page]{color:var(--cy);border-color:var(--cy);box-shadow:0 0 14px #2ef2ff55,inset 0 0 10px #2ef2ff22}
+.badge{background:var(--mg);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;box-shadow:0 0 10px #ff3ea5aa}
+.badge:empty,.badge[data-z]{display:none}
+main{max-width:1240px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fun{display:grid;gap:16px;max-width:900px}
+.row{background:var(--surf);border-radius:14px;padding:14px 16px;box-shadow:0 0 0 1px var(--line)}
+.row .lab{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.row .lab small{font-weight:500;color:var(--mute);white-space:nowrap}
+.bar{height:14px;background:#ffffff0d;border-radius:8px;position:relative;overflow:hidden;margin-top:10px}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cy),#7aa8ff);border-radius:8px;box-shadow:0 0 14px #2ef2ff99;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.low i{background:linear-gradient(90deg,var(--mg),#ff8a3d);box-shadow:0 0 14px #ff3ea599}
+.note{color:var(--mute);font-size:14px;margin-top:14px}.note a{color:var(--cy)}
+.item{background:var(--surf);border-radius:16px;padding:16px 18px;margin-bottom:14px;max-width:820px;box-shadow:var(--glow-cy);transition:transform .2s,box-shadow .2s}
+.item:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--cy),0 0 24px #2ef2ff55}
+.item h3{margin:4px 0 6px;font-size:18px}.item .t{color:var(--mg);font-weight:600;font-size:13px;text-shadow:0 0 10px #ff3ea566}
+.item pre{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;background:#ffffff08;border:1px dashed var(--line);padding:12px;border-radius:10px;margin:10px 0}
+details.item summary{cursor:pointer;min-height:28px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surf2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,box-shadow .2s,border-color .2s}
+button:hover,.btn:hover{border-color:var(--cy);box-shadow:0 0 14px #2ef2ff55}
+button:active,.btn:active{transform:scale(.97)}
+button.pri{background:linear-gradient(90deg,var(--cy),#7aa8ff);color:#04101f;border:0;box-shadow:0 0 18px #2ef2ff66}
+button.pri:hover{box-shadow:0 0 26px #2ef2ffaa}
+button.warn{border-color:var(--mg);color:var(--mg)}button.warn:hover{box-shadow:0 0 14px #ff3ea566}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--lm);outline-offset:3px}
+input,select,textarea{font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#050817;color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 12px #2ef2ff44;outline:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.tools input{max-width:300px}.tools select{max-width:210px}
+.scroll{background:var(--surf);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:4px 8px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}
+tbody tr{transition:background .2s}tbody tr:hover{background:#2ef2ff0b}
+td.n{text-align:right;white-space:nowrap}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.pill.quente,.pill.proposta{border-color:var(--mg);color:var(--mg);box-shadow:0 0 8px #ff3ea544}.pill.venda{border-color:var(--lm);color:var(--lm);box-shadow:0 0 8px #b6ff3b44}.pill.morno{border-color:var(--cy);color:var(--cy)}
+dialog{border:0;border-radius:18px;background:var(--surf);color:var(--ink);width:min(580px,94vw);padding:22px;box-shadow:0 0 0 1px var(--cy),0 0 40px #2ef2ff40}
+dialog::backdrop{background:#03050ecc;backdrop-filter:blur(4px)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid label{font-size:13px;color:var(--mute)}.full{grid-column:1/-1}
+.save{position:fixed;right:16px;bottom:16px;background:var(--surf2);color:var(--lm);padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;box-shadow:0 0 0 1px var(--lm),0 0 16px #b6ff3b55;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;z-index:9}.save.on{opacity:1;transform:none}
+.sample{font-size:13px;color:var(--mute)}code{color:var(--cy)}
+.empty{padding:22px;border-radius:16px;border:1px dashed var(--line);color:var(--mute);text-align:center;max-width:820px}
+@media(max-width:800px){.top{grid-template-columns:1fr}.ring{justify-self:start;width:150px;height:150px}.ring b{font-size:36px}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px}nav a{flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;border-radius:12px;justify-content:center}nav a .badge{position:absolute;margin:-30px 0 0 26px}nav a{position:relative}
+.grid{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band" style="padding-top:max(22px,env(safe-area-inset-top))"><div class="top">
+<div><div class="brandrow"><div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ef2ff"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0d1430"/><path d="M362 150 A150 150 0 1 0 362 362" fill="none" stroke="url(#lg1)" stroke-width="40" stroke-linecap="round"/><rect x="186" y="270" width="36" height="62" rx="10" fill="#2ef2ff"/><rect x="240" y="226" width="36" height="106" rx="10" fill="#8fa8ff"/><rect x="294" y="180" width="36" height="152" rx="10" fill="#ff3ea5"/><circle cx="372" cy="256" r="18" fill="#b6ff3b"/></svg>@cmagno.plans · Central de Vendas</div><button type="button" class="snd" id="snd" aria-pressed="true" title="Ligar ou desligar o som dos toques"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Som ligado</span></button><button type="button" class="snd" id="vib" aria-pressed="true" title="Ligar ou desligar a vibração dos toques"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path class="w" d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4"/></svg><span>Vibração ligada</span></button></div>
+<h1 id="headline">Central de Vendas</h1>
+<p class="sub">Canal único: WhatsApp (71) 99180-4169 · <a href="https://wa.me/5571991804169?text=Quero%20ver%20o%20PAINEL" target="_blank" rel="noopener">testar link de entrada</a></p>
+<div class="kpis" id="kpis"></div></div>
+<button class="ring" id="ring" type="button" aria-label="Meta de vendas do mês"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ef2ff"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="100" cy="100" r="84" fill="none" stroke="#ffffff12" stroke-width="14"/><circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 528" transform="rotate(-90 100 100)" filter="url(#gl)" style="transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)"/></svg><div class="c"><b id="rv">0/4</b><span>vendas na meta do mês</span></div></button>
+</div></header>
+<nav aria-label="Seções"><div>
+<a href="#funil"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Funil</a>
+<a href="#fila"><svg viewBox="0 0 24 24"><path d="M4 4h16v12h-6l-2 3-2-3H4z"/></svg>Fila <span class="badge" id="fq">0</span></a>
+<a href="#leads"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.6 5.4"/></svg>Leads</a>
+<a href="#contratos"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM15 2v5h5M9 13h7M9 17h5"/></svg>Contratos</a>
+<a href="#lgpd"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>LGPD <span class="badge" id="lq">0</span></a>
+</div></nav>
+<main>
+<section class="view band" id="v-funil"><h2>Funil do mês</h2><div class="fun" id="fun"></div><p class="note" id="fnote"></p></section>
+<section class="view band" id="v-fila"><h2>O que precisa de você</h2><div id="queue"></div></section>
+<section class="view band" id="v-leads"><h2>Leads</h2>
+<div class="tools"><input id="q" type="search" placeholder="Buscar nome ou negócio" aria-label="Buscar"><select id="fs" aria-label="Filtrar status"><option value="">Todos os status</option></select><button class="pri" id="add">Novo lead</button></div>
+<p class="sample" id="smp"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Entrada</th><th>Nome</th><th>Negócio</th><th>Status</th><th>Valor</th><th>Próximo passo</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<h2 style="margin-top:28px">Importar ou exportar</h2>
+<p class="note">Os dados ficam guardados só neste aparelho. Faça backup toda semana com "Baixar backup". Para levar ao PC, cole aqui o conteúdo de <code>dados/leads.csv</code> gerado pelos agentes no PC, ou copie a planilha atual para levar de volta.</p>
+<textarea id="csv" rows="5" aria-label="CSV"></textarea>
+<div class="acts"><button id="imp">Importar CSV colado</button><input type="file" id="file" accept=".csv,text/csv" aria-label="Escolher arquivo CSV" style="max-width:260px"><button id="exp">Copiar CSV atual</button><button id="bak">Baixar backup (.csv)</button></div>
+</section>
+<section class="view band" id="v-contratos"><h2>Contratos</h2>
+<p class="note" style="margin-top:0">Gerar → enviar para leitura → assinar no gov.br (você primeiro, depois o cliente) → conferir no <a href="https://validar.iti.gov.br/" target="_blank" rel="noopener" style="color:inherit">Validar ITI</a> → só então cobrar. CPF e endereço do cliente vão só para o PDF e não ficam salvos aqui.</p>
+<div id="ct"></div>
+<details class="item"><summary><b>Seus dados no contrato</b> <span class="sample" id="eust"></span></summary>
+<div class="grid" style="margin-top:10px"><div><label for="eu-nome">Nome</label><input id="eu-nome"></div><div><label for="eu-doc">CPF ou CNPJ</label><input id="eu-doc" inputmode="numeric"></div><div class="full"><label for="eu-end">Endereço</label><input id="eu-end"></div><div class="full"><label for="eu-email">E-mail</label><input id="eu-email" type="email"></div></div>
+<div class="acts"><button class="pri" id="eusave">Salvar meus dados</button></div></details>
+</section>
+<section class="view band" id="v-lgpd"><h2>LGPD: prazos e saídas</h2><p class="note" style="margin-top:0">Registros com prazo de guarda vencido ou que pediram SAIR. Apagar remove o registro desta central; apague também na planilha do PC.</p><div id="lg"></div></section>
+</main>
+<dialog id="dlg"><form id="fm" method="dialog"><h2 id="dt">Lead</h2><div class="grid" id="fields"></div><div class="acts"><button class="pri" value="ok">Salvar</button><button value="cancel" formnovalidate>Cancelar</button><button type="button" class="warn" id="del">Apagar</button></div></form></dialog>
+<dialog id="cdlg"><form id="cfm" method="dialog"><h2 id="cdt">Gerar contrato</h2>
+<div class="grid">
+<div class="full"><label for="c-razao">Nome ou razão social do cliente</label><input id="c-razao" required></div>
+<div><label for="c-doc">CPF ou CNPJ do cliente</label><input id="c-doc" inputmode="numeric" required></div>
+<div><label for="c-email">E-mail do cliente</label><input id="c-email" type="email"></div>
+<div class="full"><label for="c-end">Endereço do cliente</label><input id="c-end" required></div>
+<div><label for="c-prod">Painel</label><select id="c-prod"><option value="simples">Controle de Alunos - Simples</option><option value="completo">Controle de Alunos - Completo</option><option value="financeiro">Controle Financeiro</option><option value="rh">Controle de Ocorrências de RH</option></select></div>
+<div><label for="c-valor">Valor (R$)</label><input id="c-valor" inputmode="decimal" required></div>
+<div><label for="c-pag">Pagamento</label><select id="c-pag"><option>Pix à vista</option><option>Transferência à vista</option></select></div>
+<div><label for="c-nf">Comprovante</label><select id="c-nf"><option>nota fiscal</option><option>recibo</option></select></div>
+<div><label for="c-sup">Suporte mensal</label><select id="c-sup"><option value="nao">Não contratado</option><option value="40">Contratado · R$ 40 (autônomo)</option><option value="90">Contratado · R$ 90 (empresa)</option></select></div>
+<div><label for="c-prop">Data da proposta</label><input id="c-prop" type="date"></div>
+</div>
+<p class="note" id="cerr" role="alert" style="color:var(--hot)"></p>
+<div class="acts"><button class="pri" value="ok">Gerar e baixar PDF</button><button value="cancel" formnovalidate>Cancelar</button></div></form></dialog>
+<div class="save" id="sv" role="status"></div>
+<script type="application/json" id="st">{"leads":[{"id":"x1","data":"2026-12-01","nome":"Ana Souza","negocio":"Studio Ana Pilates","tipo":"estudio","canal":"whatsapp","contato":"71900000001","origem":"conteudo","status":"quente","produto":"completo","valor":"450","contrato":"nao_enviado","pagamento":"pendente","suporte":"nao","optout":"nao","base":"art7_V_preliminar","apagar":"2027-12-01","proximo":"montar proposta","pend":"","msg":"","hist":"01/12 atendente: demo enviada; 22 alunos, usa caderno","ex":1},{"id":"x2","data":"2026-12-02","nome":"Bruno Lima","negocio":"BL Personal","tipo":"personal","canal":"instagram","contato":"@exemplo_bl","origem":"prospeccao","status":"novo","produto":"simples","valor":"300","contrato":"nao_enviado","pagamento":"pendente","suporte":"nao","optout":"nao","base":"art7_IX_legitimo_interesse","apagar":"2027-03-02","proximo":"aprovar abordagem","pend":"abordagem","msg":"Oi, Bruno! Vi que você posta a evolução dos alunos toda semana. Ainda controla mensalidades no caderno? Fiz um painel que junta alunos, pagamentos e evolução num lugar só. Posso te mandar um vídeo de 1 minuto?","hist":"02/12 pesquisador e redator","ex":1},{"id":"x3","data":"2026-11-20","nome":"Carla Reis","negocio":"Fisio Reis","tipo":"clinica","canal":"whatsapp","contato":"71900000003","origem":"indicacao","status":"venda","produto":"simples","valor":"300","contrato":"assinado","pagamento":"pendente","suporte":"sim","optout":"nao","base":"art7_V_contrato","apagar":"2031-11-20","proximo":"conferir Pix","pend":"pagamento","msg":"","hist":"25/11 contrato assinado gov.br","ex":1},{"id":"x4","data":"2025-10-10","nome":"Diego Alves","negocio":"Box DA","tipo":"academia","canal":"instagram","contato":"@exemplo_da","origem":"conteudo","status":"perdido","produto":"simples","valor":"300","contrato":"nao_enviado","pagamento":"pendente","suporte":"nao","optout":"nao","base":"art7_V_preliminar","apagar":"2026-10-10","proximo":"","pend":"","msg":"","hist":"10/10/2025 sem resposta","ex":1}]}</script>
+<script>
+{
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(/^<html[^>]*>/, '<html lang="pt-BR">');
+const ST = JSON.parse(document.getElementById('st').textContent);
+try { const salvo = JSON.parse(localStorage.getItem('central-vendas')); if (salvo && salvo.leads) Object.assign(ST, salvo); } catch (e) {}
+const ST_LIST = ['novo','morno','quente','proposta','venda','perdido'];
+const PEND = {abordagem:'Abordagem para aprovar e enviar',desconto:'Pedido de desconto (mínimo R$ 290 no Simples)',pagamento:'Pagamento para conferir no seu banco',entrega:'Entrega para conferir e enviar',titular:'Pedido do titular (LGPD): responder em até 15 dias'};
+const F = [['nome','Nome'],['negocio','Negócio'],['tipo','Tipo',['personal','estudio','academia','clinica','outro']],['canal','Canal',['whatsapp','instagram']],['contato','Contato (telefone ou @)'],['origem','Origem',['conteudo','prospeccao','indicacao']],['status','Status',ST_LIST],['produto','Produto',['simples','completo','financeiro','rh']],['valor','Valor (R$)'],['contrato','Contrato',['nao_enviado','enviado','assinado']],['pagamento','Pagamento',['pendente','confirmado']],['suporte','Suporte mensal',['nao','sim']],['optout','Pediu SAIR',['nao','sim']],['base','Base legal',['art7_V_preliminar','art7_IX_legitimo_interesse','art7_V_contrato','art7_II_obrigacao_legal']],['data','Entrada (AAAA-MM-DD)'],['apagar','Apagar em (AAAA-MM-DD)'],['pend','Pendência',['','abordagem','desconto','pagamento','entrega','titular']],['proximo','Próximo passo'],['msg','Mensagem para aprovar','ta'],['hist','Histórico','ta']];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = n => 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+const today = new Date().toISOString().slice(0, 10), month = today.slice(0, 7);
+let artifact = null, timer = null;
+
+function link(l) {
+  const c = String(l.contato || '').trim();
+  if (l.canal === 'instagram' && /^@?[\w.]+$/.test(c)) return 'https://instagram.com/' + c.replace('@', '');
+  const d = c.replace(/\D/g, '');
+  if (d.length >= 10) return 'https://wa.me/' + (d.startsWith('55') ? d : '55' + d) + (l.msg && l.pend === 'abordagem' ? '?text=' + encodeURIComponent(l.msg) : '');
+  return '';
+}
+function stats() {
+  const m = ST.leads.filter(l => (l.data || '').startsWith(month));
+  const qual = m.filter(l => ['quente','proposta','venda'].includes(l.status)).length;
+  const prop = m.filter(l => ['proposta','venda'].includes(l.status)).length;
+  const vend = m.filter(l => l.status === 'venda').length;
+  const rec = ST.leads.filter(l => l.status === 'venda' && l.pagamento === 'confirmado' && (l.data || '').startsWith(month)).reduce((s, l) => s + (+l.valor || 0), 0);
+  const ass = ST.leads.filter(l => l.status === 'venda' && l.suporte === 'sim').length;
+  return {leads: m.length, qual, prop, vend, rec, ass};
+}
+function lgpdList() { return ST.leads.filter(l => l.optout === 'sim' || (l.apagar && l.apagar < today)); }
+function render() {
+  const s = stats(), pend = ST.leads.filter(l => l.pend), lg = lgpdList();
+  $('headline').textContent = s.vend ? `${s.vend} ${s.vend > 1 ? 'vendas' : 'venda'} e ${brl(s.rec)} recebidos neste mês` : `${s.leads} leads neste mês, nenhuma venda fechada ainda`;
+  $('kpis').innerHTML = [[s.leads,'leads no mês · meta 40','#leads'],[s.qual,'qualificados','#leads'],[s.vend,'vendas · meta 4','#contratos'],[brl(s.rec),'recebido no mês','#contratos'],[s.ass,'assinantes de suporte','#leads'],[pend.length,'esperando você','#fila',pend.length > 0]].map(([v, t, h, hot]) => `<a class="k${hot ? ' hot' : ''}" href="${h}"><b>${esc(v)}</b><span>${esc(t)}</span></a>`).join('');
+  const pct = Math.min(s.vend / 4, 1); $('arc').setAttribute('stroke-dasharray', `${(pct * 527.8).toFixed(1)} 528`); $('rv').textContent = s.vend + '/4'; $('arc').style.opacity = s.vend ? 1 : 0;
+  const steps = [['Leads', s.leads, null], ['Qualificados', s.qual, [s.leads, .40]], ['Propostas', s.prop, null], ['Vendas', s.vend, [s.qual, .25]]];
+  const top = Math.max(s.leads, 1);
+  $('fun').innerHTML = steps.map(([n, v, g]) => { const r = g && g[0] ? v / g[0] : null, low = r !== null && r < g[1]; return `<div class="row"><div class="lab">${esc(n)}: ${v}<small>${r === null ? '' : `${Math.round(r * 100)}% · meta ${g[1] * 100}%`}</small></div><div class="bar${low ? ' low' : ''}"><i style="width:${Math.max(v / top * 100, v ? 2 : 0)}%"></i></div></div>`; }).join('');
+  $('fnote').textContent = 'Magenta = etapa abaixo da meta. Conte só leads com data de entrada neste mês.';
+  $('fq').textContent = pend.length; $('lq').textContent = lg.length; $('fq').toggleAttribute('data-z', !pend.length); $('lq').toggleAttribute('data-z', !lg.length);
+  $('queue').innerHTML = pend.length ? pend.map(l => { const u = link(l); return `<div class="item"><span class="t">${esc(PEND[l.pend] || l.pend)}</span><h3>${esc(l.nome)} · ${esc(l.negocio)}</h3><div>${esc(l.produto)} · R$ ${esc(l.valor)} · ${esc(l.canal)} ${esc(l.contato)}</div>${l.pend === 'pagamento' && l.contrato !== 'assinado' ? '<div class="t">Contrato ainda não assinado: não cobre antes.</div>' : ''}${l.msg ? `<pre>${esc(l.msg)}</pre>` : ''}<div class="acts"><button class="pri" data-ok="${esc(l.id)}">${l.pend === 'abordagem' ? 'Aprovar' : 'Feito'}</button>${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Abrir conversa</a>` : ''}<button data-ed="${esc(l.id)}">Editar</button>${l.pend === 'abordagem' ? `<button class="warn" data-no="${esc(l.id)}">Descartar</button>` : ''}</div></div>`; }).join('') : '<div class="empty">Nada esperando você agora. Bom trabalho.</div>';
+  const q = $('q').value.toLowerCase(), fs = $('fs').value;
+  const rows = ST.leads.filter(l => (!fs || l.status === fs) && (!q || (l.nome + ' ' + l.negocio).toLowerCase().includes(q))).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  $('tb').innerHTML = rows.map(l => `<tr><td>${esc(l.data)}</td><td>${esc(l.nome)}</td><td>${esc(l.negocio)}</td><td><span class="pill ${esc(l.status)}">${esc(l.status)}</span></td><td class="n">R$ ${esc(l.valor)}</td><td>${esc(l.proximo)}</td><td><button data-ed="${esc(l.id)}">Abrir</button></td></tr>`).join('') || '<tr><td colspan="7">Nenhum lead.</td></tr>';
+  const ex = ST.leads.some(l => l.ex);
+  $('smp').innerHTML = ex ? 'Os leads Ana, Bruno, Carla e Diego são exemplos fictícios. <button id="clr">Apagar exemplos</button>' : '';
+  $('lg').innerHTML = lg.length ? lg.map(l => `<div class="item"><span class="t">${l.optout === 'sim' ? 'Pediu SAIR' : 'Prazo de guarda vencido em ' + esc(l.apagar)}</span><h3>${esc(l.nome)} · ${esc(l.negocio)}</h3><div>Base legal: ${esc(l.base)}</div><div class="acts"><button class="warn" data-rm="${esc(l.id)}">Apagar registro</button></div></div>`).join('') : '<div class="empty">Nenhum registro vencido.</div>';
+  renderContracts();
+}
+function save() {
+  render();
+  const sv = $('sv');
+  if (!artifact) { try { localStorage.setItem('central-vendas', JSON.stringify(ST)); } catch (e) {} sv.textContent = 'Salvo neste aparelho'; sv.classList.add('on'); setTimeout(() => sv.classList.remove('on'), 2000); return; }
+  sv.textContent = 'Salvando…'; sv.classList.add('on');
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const json = JSON.stringify(ST).replace(/</g, '\\u003c');
+    const a = SRC.indexOf('<script type="application/json" id="st">'), b = SRC.indexOf('<\/script>', a);
+    const html = SRC.slice(0, a) + '<script type="application/json" id="st">' + json + SRC.slice(b);
+    try { await artifact.publish(html); sv.textContent = 'Salvo em todos os aparelhos'; } catch (e) { sv.textContent = 'Não salvou: ' + (e && e.message || 'tente de novo'); }
+    setTimeout(() => sv.classList.remove('on'), 2500);
+  }, 1200);
+}
+const byId = id => ST.leads.find(l => l.id === id);
+let editing = null;
+function openDlg(l) {
+  editing = l;
+  $('dt').textContent = l.nome ? l.nome : 'Novo lead';
+  $('fields').innerHTML = F.map(([k, t, o]) => `<div class="${o === 'ta' ? 'full' : ''}"><label for="f-${k}">${esc(t)}</label>${o === 'ta' ? `<textarea id="f-${k}" rows="3">${esc(l[k])}</textarea>` : Array.isArray(o) ? `<select id="f-${k}">${o.map(v => `<option${v === (l[k] || '') ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>` : `<input id="f-${k}" value="${esc(l[k])}">`}</div>`).join('');
+  $('del').style.display = ST.leads.includes(l) ? '' : 'none';
+  $('dlg').showModal();
+}
+$('fm').addEventListener('submit', e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  F.forEach(([k]) => editing[k] = $('f-' + k).value.trim());
+  if (!editing.nome) { e.preventDefault(); $('f-nome').focus(); return; }
+  delete editing.ex;
+  if (!ST.leads.includes(editing)) ST.leads.push(editing);
+  save();
+});
+$('del').addEventListener('click', () => { ST.leads = ST.leads.filter(l => l !== editing); $('dlg').close(); save(); });
+$('add').addEventListener('click', () => openDlg({id: 'l' + Date.now().toString(36), data: today, status: 'novo', valor: '300', base: 'art7_V_preliminar', pagamento: 'pendente', contrato: 'nao_enviado', suporte: 'nao', optout: 'nao', pend: ''}));
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'clr') { ST.leads = ST.leads.filter(l => !l.ex); return save(); }
+  const d = t.dataset;
+  if (d.ed) openDlg(byId(d.ed));
+  if (d.ok) { const l = byId(d.ok), p = l.pend; l.pend = ''; if (p === 'pagamento') l.pagamento = 'confirmado'; if (p === 'desconto') l.valor = '290'; if (p === 'entrega') l.proximo = 'pós-venda dia 7'; if (p === 'abordagem') { l.status = 'novo'; l.proximo = 'aguardar resposta'; } l.hist = (l.hist ? l.hist + '; ' : '') + today + ' Carlos: ' + p + ' ok'; save(); }
+  if (d.no) { const l = byId(d.no); l.pend = ''; l.msg = ''; l.status = 'perdido'; l.hist = (l.hist ? l.hist + '; ' : '') + today + ' abordagem descartada'; save(); }
+  if (d.rm) { ST.leads = ST.leads.filter(l => l.id !== d.rm); save(); }
+});
+const MAP = {data_entrada:'data',produto_interesse:'produto',valor_proposta:'valor',suporte_mensal:'suporte',base_legal:'base',apagar_em:'apagar',proximo_passo:'proximo',historico:'hist'};
+function parseCSV(t) {
+  const out = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell); out.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c; }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+function importCSV(t) {
+  const r = parseCSV(t.trim()); if (r.length < 2) return;
+  const h = r[0].map(x => MAP[x.trim()] || x.trim()); let n = 0;
+  r.slice(1).forEach(c => { if (!c.join('').trim()) return; const l = {}; h.forEach((k, i) => l[k] = (c[i] || '').trim());
+    const old = ST.leads.find(o => o.contato && o.contato === l.contato && o.negocio === l.negocio);
+    if (old) Object.assign(old, l); else { l.id = 'i' + Date.now().toString(36) + n; l.pend = l.pend || ''; ST.leads.push(l); } n++; });
+  $('csv').value = ''; save();
+  $('sv').textContent = n + ' linhas importadas'; $('sv').classList.add('on');
+}
+$('imp').addEventListener('click', () => importCSV($('csv').value));
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(importCSV); });
+$('exp').addEventListener('click', async () => {
+  const cols = ['data_entrada','nome','negocio','tipo','canal','contato','origem','status','produto_interesse','valor_proposta','contrato','pagamento','suporte_mensal','optout','base_legal','apagar_em','proximo_passo','historico'];
+  const key = c => MAP[c] || c, cs = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const txt = [cols.join(',')].concat(ST.leads.filter(l => !l.ex).map(l => cols.map(c => cs(String(l[key(c)] ?? ''))).join(','))).join('\n');
+  $('csv').value = txt;
+  try { await navigator.clipboard.writeText(txt); $('sv').textContent = 'CSV copiado'; } catch (e) { $('sv').textContent = 'CSV no campo acima: selecione e copie'; }
+  $('sv').classList.add('on'); setTimeout(() => $('sv').classList.remove('on'), 2500);
+});
+// ---------- Contratos ----------
+function baixar(blob, nome) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+let downloads = null, cLead = null;
+ST.eu = ST.eu || {nome: 'Carlos Magno Filho', doc: '', end: '', email: ''};
+const PROD = {simples: 'Controle de Alunos - Simples', completo: 'Controle de Alunos - Completo', financeiro: 'Controle Financeiro', rh: 'Controle de Ocorrências de RH'};
+const CST = {nao_enviado: 'Não gerado', gerado: 'Gerado, falta enviar', enviado: 'Com o cliente para leitura', assinado: 'Assinado'};
+const digits = s => String(s || '').replace(/\D/g, '');
+function okCPF(c) { if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (let t = 9; t < 11; t++) { let s = 0; for (let i = 0; i < t; i++) s += +c[i] * (t + 1 - i); if (((s * 10) % 11) % 10 !== +c[t]) return false; } return true; }
+function okCNPJ(c) { if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false; const w = [6,5,4,3,2,9,8,7,6,5,4,3,2]; for (const n of [12, 13]) { let s = 0; for (let i = 0; i < n; i++) s += +c[i] * w[i + 13 - n]; const d = s % 11 < 2 ? 0 : 11 - s % 11; if (d !== +c[n]) return false; } return true; }
+const okDoc = s => { const d = digits(s); return okCPF(d) || okCNPJ(d); };
+const fmtDoc = s => { const d = digits(s); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : s; };
+const brDate = d => d ? d.split('-').reverse().join('/') : '';
+function clauses(f) {
+  const eu = ST.eu;
+  return [
+    ['Partes', `CONTRATADA: ${eu.nome}, CPF/CNPJ ${fmtDoc(eu.doc)}, ${eu.end}, WhatsApp (71) 99180-4169, e-mail ${eu.email}. CONTRATANTE: ${f.razao}, CPF/CNPJ ${fmtDoc(f.doc)}, ${f.end}${f.email ? ', e-mail ' + f.email : ''}.`],
+    ['1. Objeto', `Licença de uso não exclusiva, intransferível e por prazo indeterminado do painel ${PROD[f.prod]}, personalizado com nome e identidade visual da CONTRATANTE, nos termos da proposta de ${brDate(f.prop)}, que faz parte deste contrato.`],
+    ['2. Preço e pagamento', `R$ ${f.valor}, pagos por ${f.pag} para conta de titularidade da CONTRATADA, somente após a assinatura deste contrato. A CONTRATADA emitirá ${f.nf}.`],
+    ['3. Entrega', 'Em até 3 dias úteis após a confirmação do pagamento, por WhatsApp ou e-mail, com uma apresentação de até 15 minutos.'],
+    ['4. Arrependimento', 'A CONTRATANTE pode desistir em até 7 dias da assinatura ou do recebimento, com devolução integral do valor pelo mesmo meio de pagamento, encerrando-se a licença e devendo a CONTRATANTE apagar os arquivos recebidos.'],
+    ['5. Propriedade intelectual', 'O painel, seu código e seu layout são da CONTRATADA (Lei 9.609/1998). É proibido revender, copiar para terceiros ou retirar a identificação "Desenvolvido por Carlos Magno Filho".'],
+    ['6. Garantia e atendimento', 'A CONTRATADA corrige sem custo, em até 90 dias da entrega, defeitos de funcionamento do painel: defeitos que impedem o uso são respondidos em até 4 horas úteis e corrigidos em até 2 dias úteis; os demais, respondidos em até 1 dia útil e corrigidos em até 5 dias úteis. A garantia não cobre alterações feitas pela CONTRATANTE ou por terceiros.'],
+    ['7. Suporte mensal', f.sup !== 'nao' ? `Contratado: R$ ${f.sup} por mês, com até 3 ajustes simples por mês e dúvidas por WhatsApp em horário comercial (segunda a sexta, 8h às 18h), cancelável a qualquer tempo, sem multa, valendo até o fim do mês pago.` : 'Não contratado. Pode ser contratado depois, por R$ 40 (autônomo) ou R$ 90 (empresa) por mês, cancelável a qualquer tempo, sem multa.'],
+    ['8. Responsabilidades da CONTRATANTE', 'Lançar e conferir os dados, manter cópias de segurança e usar o painel de acordo com a lei. As decisões tomadas com base nos dados lançados pela CONTRATANTE são de responsabilidade dela.'],
+    ['9. Proteção de dados', 'Quanto aos dados de alunos, pacientes ou clientes da CONTRATANTE, ela é a controladora e a CONTRATADA atua como operadora, só seguindo instruções da CONTRATANTE e para executar este contrato (LGPD, arts. 37 a 40). A CONTRATADA mantém sigilo, não compartilha esses dados e apaga qualquer cópia em até 7 dias após a entrega ou após o fim do suporte. Dados de saúde só serão tratados se a CONTRATANTE tiver base legal para isso, sob responsabilidade dela.'],
+    ['10. Comunicações', 'Valem as mensagens trocadas pelos contatos indicados nas Partes.'],
+    ['11. Rescisão', 'Qualquer parte pode encerrar o suporte mensal a qualquer tempo. Uso que viole a cláusula 5 encerra a licença.'],
+    ['12. Assinatura eletrônica', 'As partes aceitam a assinatura eletrônica deste contrato, que tem a mesma validade da assinatura em papel (MP 2.200-2/2001, art. 10, § 2º; Lei 14.063/2020).'],
+    ['13. Foro', 'Foro do domicílio da CONTRATANTE quando ela for consumidora; nos demais casos, Salvador/BA.']
+  ];
+}
+function loadJsPDF() {
+  if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload = () => res(window.jspdf.jsPDF); s.onerror = () => rej(new Error('não carregou o gerador de PDF')); document.head.appendChild(s); });
+}
+async function buildPDF(f) {
+  const J = await loadJsPDF(), d = new J({unit: 'mm', format: 'a4'});
+  let y = 20; const M = 20, W = 170;
+  const line = (txt, size, bold, gap) => { d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(size); for (const ln of d.splitTextToSize(txt, W)) { if (y > 280) { d.addPage(); y = 20; } d.text(ln, M, y); y += size * 0.45; } y += gap || 0; };
+  line('CONTRATO DE LICENÇA DE USO DE SOFTWARE E PRESTAÇÃO DE SERVIÇOS', 12, true, 4);
+  for (const [t, b] of clauses(f)) { line(t, 10.5, true, 1); line(b, 10.5, false, 3); }
+  y += 6; line(`Salvador/BA, ${brDate(today)}.`, 10.5, false, 6);
+  line('Assinaturas eletrônicas (gov.br) da CONTRATADA e da CONTRATANTE.', 10.5, false, 0);
+  const n = d.getNumberOfPages(); for (let i = 1; i <= n; i++) { d.setPage(i); d.setFontSize(8); d.setFont('helvetica', 'normal'); d.text(`Página ${i} de ${n} · gerado em ${brDate(today)}`, M, 290); }
+  return d.output('arraybuffer');
+}
+async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+const fileName = l => 'contrato-' + String(l.negocio || l.nome || 'cliente').normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '-' + today + '.pdf';
+function msgLeitura(l) { return `Olá, ${l.nome}! Segue o contrato do seu painel. Leia com calma e me pergunte o que quiser. Para assinar: eu assino primeiro pelo gov.br (assinador.iti.br) e te envio; você assina no mesmo site com sua conta gov.br prata ou ouro. O pagamento só acontece depois do contrato assinado, e você tem 7 dias para desistir com devolução integral.`; }
+function waLink(l, text) { const d = digits(l.contato); return d.length >= 10 ? 'https://wa.me/' + (d.startsWith('55') ? d : '55' + d) + '?text=' + encodeURIComponent(text) : ''; }
+function renderContracts() {
+  const eu = ST.eu, euOk = eu.nome && okDoc(eu.doc) && eu.end && eu.email;
+  $('eust').textContent = euOk ? '' : '(preencha antes do primeiro contrato)';
+  ['nome','doc','end','email'].forEach(k => { const i = $('eu-' + k); if (document.activeElement !== i) i.value = eu[k] || ''; });
+  const list = ST.leads.filter(l => ['quente','proposta','venda'].includes(l.status) || (l.contrato && l.contrato !== 'nao_enviado'));
+  $('ct').innerHTML = list.length ? list.map(l => { const c = l.contrato || 'nao_enviado', u = waLink(l, msgLeitura(l)), id = esc(l.id);
+    return `<div class="item"><span class="t">${esc(CST[c] || c)}</span><h3>${esc(l.nome)} · ${esc(l.negocio)}</h3><div>${esc(PROD[l.produto] || l.produto)} · R$ ${esc(l.valor)}${l.cver ? ' · gerado em ' + esc(brDate(l.cver)) : ''}${l.cdata ? ' · assinado em ' + esc(brDate(l.cdata)) + ' via ' + esc(l.cmeio) : ''}</div>${l.chash ? `<div class="sample">Impressão digital SHA-256: <code>${esc(l.chash.slice(0, 16))}…</code></div>` : ''}
+    <div class="acts">${c !== 'assinado' ? `<button class="pri" data-cg="${id}">${c === 'nao_enviado' ? 'Gerar contrato' : 'Gerar de novo'}</button>` : ''}${c === 'gerado' ? `<button data-ce="${id}">Marcar enviado para leitura</button>${u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Mensagem no WhatsApp</a>` : ''}` : ''}${c === 'enviado' ? `<a class="btn" href="https://assinador.iti.br/" target="_blank" rel="noopener">Assinador gov.br</a><button data-ca="${id}">Registrar assinatura</button>` : ''}</div>
+    ${c === 'enviado' ? `<div class="grid" id="sg-${id}" hidden style="margin-top:10px"><div><label for="sd-${id}">Data da última assinatura</label><input type="date" id="sd-${id}" value="${today}"></div><div><label for="sm-${id}">Meio</label><select id="sm-${id}"><option>gov.br</option><option>plataforma de assinatura</option></select></div><label class="full" style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="sv-${id}" style="width:auto"> Conferi as duas assinaturas no Validar ITI</label><div class="full"><button class="pri" data-cs="${id}">Confirmar assinado</button></div></div>` : ''}</div>`; }).join('') : '<div class="empty">Nenhum lead quente, com proposta ou venda ainda.</div>';
+}
+$('eusave').addEventListener('click', () => { const e = {}; ['nome','doc','end','email'].forEach(k => e[k] = $('eu-' + k).value.trim()); if (e.doc && !okDoc(e.doc)) { $('eust').textContent = '(CPF ou CNPJ inválido)'; return; } ST.eu = e; save(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.cg) { const l = byId(d.cg); cLead = l; if (!(ST.eu.nome && okDoc(ST.eu.doc) && ST.eu.end && ST.eu.email)) { const det = document.querySelector('#v-contratos details'); det.open = true; $('eust').textContent = '(preencha seus dados primeiro)'; return; }
+    $('cdt').textContent = 'Contrato · ' + l.nome; $('c-razao').value = l.negocio || l.nome; ['doc','email','end'].forEach(k => $('c-' + k).value = ''); $('c-prod').value = PROD[l.produto] ? l.produto : 'simples'; $('c-valor').value = l.valor || '300'; $('c-sup').value = l.suporte === 'sim' ? '40' : 'nao'; $('c-prop').value = l.data || today; $('cerr').textContent = ''; $('cdlg').showModal(); }
+  if (d.ce) { const l = byId(d.ce); l.contrato = 'enviado'; l.hist = (l.hist ? l.hist + '; ' : '') + today + ' contrato enviado para leitura'; save(); }
+  if (d.ca) { const g = $('sg-' + d.ca); g.hidden = !g.hidden; }
+  if (d.cs) { const l = byId(d.cs); if (!$('sv-' + d.cs).checked) { $('sv-' + d.cs).focus(); return; } l.contrato = 'assinado'; l.cdata = $('sd-' + d.cs).value || today; l.cmeio = $('sm-' + d.cs).value; l.status = 'venda'; if (l.pagamento !== 'confirmado') l.pend = 'pagamento'; l.hist = (l.hist ? l.hist + '; ' : '') + today + ' contrato assinado via ' + l.cmeio + ', validado no ITI'; save(); }
+});
+$('cfm').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  const f = {}; ['razao','doc','email','end','prod','valor','pag','nf','sup','prop'].forEach(k => f[k] = $('c-' + k).value.trim());
+  if (!okDoc(f.doc)) { $('cerr').textContent = 'CPF ou CNPJ do cliente inválido.'; $('c-doc').focus(); return; }
+  if (!/^\d+([.,]\d{2})?$/.test(f.valor)) { $('cerr').textContent = 'Valor inválido. Ex.: 300 ou 290,00'; return; }
+  $('cerr').textContent = 'Gerando o PDF…';
+  try {
+    const buf = await buildPDF(f), hash = await sha256(buf.slice(0)), l = cLead;
+    const blob = new Blob([buf], {type: 'application/pdf'});
+    if (downloads) await downloads.save({filename: fileName(l), data: blob}); else baixar(blob, fileName(l));
+    l.contrato = 'gerado'; l.cver = today; l.chash = hash; l.produto = f.prod; l.valor = f.valor; l.suporte = f.sup === 'nao' ? 'nao' : 'sim'; l.base = 'art7_V_contrato';
+    l.hist = (l.hist ? l.hist + '; ' : '') + today + ' contrato gerado, SHA-256 ' + hash.slice(0, 16);
+    $('cdlg').close(); save();
+  } catch (err) { $('cerr').textContent = 'Não gerou: ' + ((err && (err.message || err.code)) || 'tente de novo'); }
+});
+// ---------- Som dos toques ----------
+let actx = null, somOn = true;
+try { somOn = localStorage.getItem('central-som') !== 'off'; } catch (e) {}
+function tom(freqs, dur, type, vol) {
+  if (!somOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * dur * 0.8;
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.06, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02); });
+  } catch (e) {}
+}
+let vibOn = true; try { vibOn = localStorage.getItem('central-vib') !== 'off'; } catch (e) {}
+const podeVibrar = typeof navigator.vibrate === 'function';
+function vib(p) { if (!vibOn || !podeVibrar) return; try { navigator.vibrate(p); } catch (e) {} }
+const SOM = {toque: () => { tom([1046], 0.07, 'sine', 0.05); vib(12); }, aba: () => { tom([784, 1175], 0.06, 'triangle', 0.045); vib(18); }, ok: () => { tom([880, 1320], 0.08, 'sine', 0.06); vib([15, 40, 15]); }, alerta: () => { tom([392, 330], 0.09, 'triangle', 0.05); vib([45, 35, 45]); }, salvo: () => { tom([1046, 1318, 1568], 0.07, 'sine', 0.04); vib([10, 30, 10, 30, 10]); }};
+function pintaVib() { const b = $('vib'); if (!podeVibrar) { b.hidden = true; return; } b.setAttribute('aria-pressed', vibOn ? 'true' : 'false'); b.querySelector('span').textContent = vibOn ? 'Vibração ligada' : 'Vibração desligada'; }
+pintaVib();
+$('vib').addEventListener('click', () => { vibOn = !vibOn; try { localStorage.setItem('central-vib', vibOn ? 'on' : 'off'); } catch (e) {} pintaVib(); vib([20, 40, 20]); });
+function pintaSom() { const b = $('snd'); b.setAttribute('aria-pressed', somOn ? 'true' : 'false'); b.querySelector('span').textContent = somOn ? 'Som ligado' : 'Som desligado'; }
+pintaSom();
+$('snd').addEventListener('click', () => { somOn = !somOn; try { localStorage.setItem('central-som', somOn ? 'on' : 'off'); } catch (e) {} pintaSom(); if (somOn) SOM.ok(); });
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('button, a, summary, .k, select, input, textarea, .ring'); if (!el || el.id === 'snd' || el.id === 'vib') return;
+  if (el.closest('nav')) SOM.aba(); else if (el.classList.contains('warn')) SOM.alerta(); else if (el.classList.contains('pri')) SOM.ok(); else SOM.toque();
+}, {passive: true});
+new MutationObserver(() => { const sv = $('sv'); if (sv.classList.contains('on') && /Salvo|copiado|importad/i.test(sv.textContent)) SOM.salvo(); }).observe($('sv'), {attributes: true, attributeFilter: ['class']});
+$('bak').addEventListener('click', () => { $('exp').click(); setTimeout(() => { const t = $('csv').value; if (t) baixar(new Blob(['\ufeff' + t], {type: 'text/csv'}), 'central-backup-' + today + '.csv'); }, 300); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+$('fs').innerHTML += ST_LIST.map(s => `<option>${s}</option>`).join('');
+$('q').addEventListener('input', render); $('fs').addEventListener('change', render);
+function route() { const h = (location.hash || '#funil').slice(1), ok = ['funil','fila','leads','contratos','lgpd'].includes(h) ? h : 'funil';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ok));
+  document.querySelectorAll('nav a').forEach(a => { if (a.getAttribute('href') === '#' + ok) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setTimeout(route)));
+$('ring').addEventListener('click', () => { location.hash = '#contratos'; });
+window.addEventListener('hashchange', route);
+route(); render();
+if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { downloads = x; }).catch(() => {});
+if (window.claude && window.claude.use) window.claude.use('artifact').then(a => { artifact = a; if (!a) { try { const s = JSON.parse(localStorage.getItem('central-vendas')); if (s && s.leads) { ST.leads = s.leads; render(); } } catch (e) {} } }).catch(() => {});
+}
+</script>
+</body>
+</html>
